@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import { logger } from '../logger';
 
 export class AppError extends Error {
   constructor(
@@ -19,7 +20,7 @@ export function asyncHandler(
 }
 
 export function errorHandler(
-  err: Error,
+  err: any,
   _req: Request,
   res: Response,
   _next: NextFunction,
@@ -29,6 +30,11 @@ export function errorHandler(
     return;
   }
 
-  console.error('Unhandled error:', err);
+  if (err.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body too large' });
+    return;
+  }
+
+  logger.error('Unhandled error', { message: err.message, stack: err.stack });
   res.status(500).json({ error: 'Internal server error' });
 }

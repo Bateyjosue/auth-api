@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { findUser, userExists, saveUser, createRefreshToken, consumeRefreshToken, deleteRefreshToken } from '../store';
@@ -11,6 +12,14 @@ import { logger } from '../logger';
 const router = Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts, please try again later' },
+});
 const SALT_ROUNDS = 10;
 const ACCESS_EXPIRY = '15m';
 const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
@@ -27,6 +36,7 @@ function setRefreshCookie(res: any, token: string): void {
 
 router.post(
   '/register',
+  authLimiter,
   validate(registerSchema),
   asyncHandler(async (req, res) => {
     const { username, password } = req.body;
@@ -45,6 +55,7 @@ router.post(
 
 router.post(
   '/login',
+  authLimiter,
   validate(loginSchema),
   asyncHandler(async (req, res) => {
     const { username, password } = req.body;
