@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken';
 import { findUser, userExists, saveUser } from '../store';
 import { requireAuth } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
+import { validate } from '../middleware/validate';
+import { registerSchema, loginSchema } from '../schemas/auth';
 
 const router = Router();
 
@@ -13,13 +15,9 @@ const TOKEN_EXPIRY = '15m';
 
 router.post(
   '/register',
+  validate(registerSchema),
   asyncHandler(async (req, res) => {
     const { username, password } = req.body;
-
-    if (!username || !password) throw new AppError(400, 'Username and password are required');
-    if (typeof username !== 'string' || typeof password !== 'string') {
-      throw new AppError(400, 'Username and password must be strings');
-    }
     if (userExists(username)) throw new AppError(409, 'Username already exists');
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -31,10 +29,9 @@ router.post(
 
 router.post(
   '/login',
+  validate(loginSchema),
   asyncHandler(async (req, res) => {
     const { username, password } = req.body;
-
-    if (!username || !password) throw new AppError(400, 'Username and password are required');
 
     const user = findUser(username);
     if (!user) throw new AppError(401, 'Invalid credentials');
