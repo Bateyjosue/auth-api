@@ -21,3 +21,4 @@ Sourcedocs for developers working on this project.
 | 6 | [Centralized error handling](./adr/0006-centralized-error-handling.md) |
 | 7 | [Refresh token rotation](./adr/0007-refresh-token-rotation.md) |
 | 8 | [API security measures](./adr/0008-api-security-measures.md) |
+| 9 | [Email-based authentication](./adr/0009-email-based-authentication.md) |
