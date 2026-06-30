@@ -8,8 +8,8 @@ A simple Node.js REST API that uses JWT for authentication.
 
 ### POST /register
 - Create a new user with a username and securely hashed password
-- Reject duplicate usernames
-- Validate username (min 3 chars) and password (min 6 chars)
+- Reject duplicate emails
+- Validate email (valid format) and password (min 6 chars)
 
 ### POST /login
 - Authenticate a user and return a JWT

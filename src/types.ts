@@ -1,16 +1,16 @@
 export interface User {
-  username: string;
+  email: string;
   passwordHash: string;
 }
 
 export interface JwtPayload {
-  username: string;
+  email: string;
   iat: number;
   exp: number;
 }
 
 export interface RefreshToken {
   token: string;
-  username: string;
+  email: string;
   expiresAt: number;
 }

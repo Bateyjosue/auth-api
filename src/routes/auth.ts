@@ -39,16 +39,16 @@ router.post(
   authLimiter,
   validate(registerSchema),
   asyncHandler(async (req, res) => {
-    const { username, password } = req.body;
-    if (userExists(username)) {
-      logger.warn('Registration failed', { username, reason: 'already exists' });
-      throw new AppError(409, 'Username already exists');
+    const { email, password } = req.body;
+    if (userExists(email)) {
+      logger.warn('Registration failed', { email, reason: 'already exists' });
+      throw new AppError(409, 'Email already registered');
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    saveUser(username, passwordHash);
+    saveUser(email, passwordHash);
 
-    logger.info('User registered', { username });
+    logger.info('User registered', { email });
     res.status(201).json({ message: 'User created successfully' });
   }),
 );
@@ -58,25 +58,25 @@ router.post(
   authLimiter,
   validate(loginSchema),
   asyncHandler(async (req, res) => {
-    const { username, password } = req.body;
+    const { email, password } = req.body;
 
-    const user = findUser(username);
+    const user = findUser(email);
     if (!user) {
-      logger.warn('Login failed', { username, reason: 'user not found' });
+      logger.warn('Login failed', { email, reason: 'user not found' });
       throw new AppError(401, 'Invalid credentials');
     }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
-      logger.warn('Login failed', { username, reason: 'wrong password' });
+      logger.warn('Login failed', { email, reason: 'wrong password' });
       throw new AppError(401, 'Invalid credentials');
     }
 
-    const accessToken = jwt.sign({ username }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
-    const refreshToken = createRefreshToken(username);
+    const accessToken = jwt.sign({ email }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
+    const refreshToken = createRefreshToken(email);
     setRefreshCookie(res, refreshToken);
 
-    logger.info('User logged in', { username });
+    logger.info('User logged in', { email });
     res.json({ token: accessToken });
   }),
 );
@@ -87,14 +87,14 @@ router.post(
     const cookie = req.cookies?.refreshToken;
     if (!cookie) throw new AppError(401, 'Refresh token missing');
 
-    const username = consumeRefreshToken(cookie);
-    if (!username) throw new AppError(401, 'Refresh token invalid or expired');
+    const email = consumeRefreshToken(cookie);
+    if (!email) throw new AppError(401, 'Refresh token invalid or expired');
 
-    const accessToken = jwt.sign({ username }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
-    const newRefreshToken = createRefreshToken(username);
+    const accessToken = jwt.sign({ email }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
+    const newRefreshToken = createRefreshToken(email);
     setRefreshCookie(res, newRefreshToken);
 
-    logger.info('Token refreshed', { username });
+    logger.info('Token refreshed', { email });
     res.json({ token: accessToken });
   }),
 );
@@ -113,9 +113,9 @@ router.post(
 );
 
 router.get('/profile', requireAuth, (req, res) => {
-  const { username } = (req as any).user;
-  logger.debug('Profile accessed', { username });
-  res.json({ username });
+  const { email } = (req as any).user;
+  logger.debug('Profile accessed', { email });
+  res.json({ email });
 });
 
 export default router;

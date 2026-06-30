@@ -12,7 +12,7 @@ Use an in-memory `Map<string, User>`.
 
 - Simplest setup — no database driver, no file I/O, no migrations
 - Satisfies the requirement for a prototype or demo
-- Data model is trivial (username + password hash)
+- Data model is trivial (email + password hash)
 
 ## Consequences
 

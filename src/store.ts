@@ -6,23 +6,23 @@ const refreshTokens = new Map<string, RefreshToken>();
 
 const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function findUser(username: string): User | undefined {
-  return users.get(username);
+export function findUser(email: string): User | undefined {
+  return users.get(email);
 }
 
-export function userExists(username: string): boolean {
-  return users.has(username);
+export function userExists(email: string): boolean {
+  return users.has(email);
 }
 
-export function saveUser(username: string, passwordHash: string): void {
-  users.set(username, { username, passwordHash });
+export function saveUser(email: string, passwordHash: string): void {
+  users.set(email, { email, passwordHash });
 }
 
-export function createRefreshToken(username: string): string {
+export function createRefreshToken(email: string): string {
   const token = crypto.randomBytes(40).toString('hex');
   refreshTokens.set(token, {
     token,
-    username,
+    email,
     expiresAt: Date.now() + REFRESH_EXPIRY_MS,
   });
   return token;
@@ -36,7 +36,7 @@ export function consumeRefreshToken(token: string): string | null {
     return null;
   }
   refreshTokens.delete(token);
-  return stored.username;
+  return stored.email;
 }
 
 export function deleteRefreshToken(token: string): void {

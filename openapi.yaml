@@ -27,12 +27,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [username, password]
+              required: [email, password]
               properties:
-                username:
+                email:
                   type: string
-                  minLength: 3
-                  example: alice
+                  format: email
+                  example: alice@example.com
                 password:
                   type: string
                   minLength: 6
@@ -57,9 +57,9 @@ paths:
                 properties:
                   error:
                     type: string
-                    example: Password must be at least 6 characters
+                    example: Invalid email address
         409:
-          description: Username already exists
+          description: Email already registered
           content:
             application/json:
               schema:
@@ -67,7 +67,7 @@ paths:
                 properties:
                   error:
                     type: string
-                    example: Username already exists
+                    example: Email already registered
 
   /login:
     post:
@@ -80,11 +80,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [username, password]
+              required: [email, password]
               properties:
-                username:
+                email:
                   type: string
-                  example: alice
+                  format: email
+                  example: alice@example.com
                 password:
                   type: string
                   example: secret123
@@ -108,7 +109,7 @@ paths:
                 properties:
                   error:
                     type: string
-                    example: Username and password are required
+                    example: Invalid email address
         401:
           description: Invalid credentials
           content:
@@ -170,7 +171,7 @@ paths:
     get:
       tags: [Auth]
       summary: Get current user profile
-      description: Returns the username of the authenticated user.
+      description: Returns the email of the authenticated user.
       security:
         - bearerAuth: []
       responses:
@@ -181,9 +182,10 @@ paths:
               schema:
                 type: object
                 properties:
-                  username:
+                  email:
                     type: string
-                    example: alice
+                    format: email
+                    example: alice@example.com
         401:
           description: Missing or invalid token
           content:
