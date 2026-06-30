@@ -18,5 +18,5 @@ app.use(errorHandler);
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 app.listen(PORT, () => {
-  logger.info('Server started', { port: PORT, docs: `http://localhost:${PORT}/docs` });
+  logger.info('Server started', { port: PORT, docs: `http://localhost:${PORT}` });
 });
