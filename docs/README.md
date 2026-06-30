@@ -17,3 +17,5 @@ Sourcedocs for developers working on this project.
 | 2 | [Use in-memory store for user data](./adr/0002-use-in-memory-store.md) |
 | 3 | [Use Zod for request validation](./adr/0003-use-zod-validation.md) |
 | 4 | [Use Scalar for API documentation](./adr/0004-use-scalar-api-docs.md) |
+| 5 | [Use custom structured logger](./adr/0005-use-custom-structured-logger.md) |
+| 6 | [Centralized error handling](./adr/0006-centralized-error-handling.md) |
