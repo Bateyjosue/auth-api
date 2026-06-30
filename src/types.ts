@@ -8,3 +8,9 @@ export interface JwtPayload {
   iat: number;
   exp: number;
 }
+
+export interface RefreshToken {
+  token: string;
+  username: string;
+  expiresAt: number;
+}

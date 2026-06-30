@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth';
 import docsRouter from './routes/docs';
 import { errorHandler } from './middleware/errorHandler';
@@ -8,8 +9,9 @@ import { logger } from './logger';
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 app.use(requestLogger);
 
 app.use(authRouter);

@@ -6,9 +6,10 @@ info:
 
     **Features**
     - User registration with bcrypt-hashed passwords
-    - Login with JWT token issuance (15 min expiry)
+    - Login with JWT access token (15 min expiry) + httpOnly refresh cookie (7 days)
+    - Automatic token refresh via `/api/refresh`
     - Protected profile endpoint
-  version: 1.0.0
+  version: 2.0.0
 
 servers:
   - url: http://localhost:3000
@@ -118,6 +119,52 @@ paths:
                   error:
                     type: string
                     example: Invalid credentials
+
+  /api/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      description: |
+        Reads the httpOnly refresh token cookie and issues a new access token.
+        The old refresh token is consumed (rotation) and a new one is set.
+      responses:
+        200:
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: eyJhbGciOiJIUzI1NiIs...
+        401:
+          description: Refresh token missing, invalid, or expired
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Refresh token invalid or expired
+
+  /api/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      description: Invalidates the refresh token and clears the cookie.
+      responses:
+        200:
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logged out
 
   /profile:
     get:

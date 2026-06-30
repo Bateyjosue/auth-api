@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { findUser, userExists, saveUser } from '../store';
+import { findUser, userExists, saveUser, createRefreshToken, consumeRefreshToken, deleteRefreshToken } from '../store';
 import { requireAuth } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
 import { validate } from '../middleware/validate';
@@ -12,7 +12,18 @@ const router = Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 const SALT_ROUNDS = 10;
-const TOKEN_EXPIRY = '15m';
+const ACCESS_EXPIRY = '15m';
+const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
+
+function setRefreshCookie(res: any, token: string): void {
+  res.cookie('refreshToken', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/api/refresh',
+    maxAge: REFRESH_EXPIRY_MS,
+  });
+}
 
 router.post(
   '/register',
@@ -50,9 +61,43 @@ router.post(
       throw new AppError(401, 'Invalid credentials');
     }
 
-    const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+    const accessToken = jwt.sign({ username }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
+    const refreshToken = createRefreshToken(username);
+    setRefreshCookie(res, refreshToken);
+
     logger.info('User logged in', { username });
-    res.json({ token });
+    res.json({ token: accessToken });
+  }),
+);
+
+router.post(
+  '/api/refresh',
+  asyncHandler(async (req, res) => {
+    const cookie = req.cookies?.refreshToken;
+    if (!cookie) throw new AppError(401, 'Refresh token missing');
+
+    const username = consumeRefreshToken(cookie);
+    if (!username) throw new AppError(401, 'Refresh token invalid or expired');
+
+    const accessToken = jwt.sign({ username }, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
+    const newRefreshToken = createRefreshToken(username);
+    setRefreshCookie(res, newRefreshToken);
+
+    logger.info('Token refreshed', { username });
+    res.json({ token: accessToken });
+  }),
+);
+
+router.post(
+  '/api/logout',
+  asyncHandler(async (req, res) => {
+    const cookie = req.cookies?.refreshToken;
+    if (cookie) {
+      deleteRefreshToken(cookie);
+      res.clearCookie('refreshToken', { path: '/api/refresh' });
+      logger.debug('User logged out');
+    }
+    res.json({ message: 'Logged out' });
   }),
 );
 
