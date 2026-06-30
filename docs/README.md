@@ -1,0 +1,19 @@
+# Docs
+
+Sourcedocs for developers working on this project.
+
+## Index
+
+| Document | Description |
+|----------|-------------|
+| [requirements.md](./requirements.md) | Project requirements and acceptance criteria |
+| [adr/](./adr/) | Architecture Decision Records |
+
+## ADRs
+
+| # | Title |
+|---|-------|
+| 1 | [Use Express with TypeScript](./adr/0001-use-express-typescript.md) |
+| 2 | [Use in-memory store for user data](./adr/0002-use-in-memory-store.md) |
+| 3 | [Use Zod for request validation](./adr/0003-use-zod-validation.md) |
+| 4 | [Use Scalar for API documentation](./adr/0004-use-scalar-api-docs.md) |
