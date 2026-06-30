@@ -12,7 +12,7 @@ router.get('/openapi.json', (_req, res) => {
   res.json(spec);
 });
 
-router.get('/docs', (_req, res) => {
+router.get(['/', '/docs'], (_req, res) => {
   res.send(`<!doctype html>
 <html>
 <head>
